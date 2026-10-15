@@ -1,0 +1,7 @@
+# Launch videos: the brag-slim output (renders, frames, audio, the reference) and exported copies
+brag-output/
+videos/
+/*.mp4
+
+# macOS Finder metadata
+.DS_Store
