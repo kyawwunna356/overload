@@ -28,8 +28,8 @@ re-reading the whole repo. **Read this file at the start of every session**, the
   any new work starts.
 - **The redesign was built on the `redesign` branch** (the user's choice) and is now merged into
   `main`. The branch is kept, so Vercel's preview URL for it still works.
-- **Last commit (on `main`):** `docs: Bring CLAUDE.md up to date with 2.0.0`. Before it:
-  `docs: Mark every build step done after the 2.0.0 release`, `chore: Release 2.0.0 — the redesign, with its changelog and README` (tag `v2.0.0`,
+- **Last commit (on `main`):** `docs: Add the brag-slim launch-video skill`. Before it:
+  `docs: Bring CLAUDE.md up to date with 2.0.0`, `docs: Mark every build step done after the 2.0.0 release`, `chore: Release 2.0.0 — the redesign, with its changelog and README` (tag `v2.0.0`,
   also on `redesign`), `feature: Delete an exercise for good, with all its sets`, `bugfix: Block a custom name that's already taken in any category`, `bugfix: Keep the tab bar still in the installed app, and put the
   install card on top` (from the milestone 10 phone check), `bugfix: Line up the
   board's title, a lime first-set hint and a short Add`, `feature: Put the neon logo on
@@ -538,6 +538,14 @@ These aren't obvious from the code and shaped later work.
 
 Newest first. One entry per commit, matching `git log`; hashes are left out because an
 entry is written in the same commit it describes.
+
+### brag-slim skill
+`docs: Add the brag-slim launch-video skill` · 2026-10-15 · branch `main`
+
+- `.claude/skills/brag-slim/SKILL.md`, from `latent-spaces/brag` (installed by the user with
+  `npx skills add`): `/brag-slim` turns the project into a short launch video with share copy.
+- Copied from the installer's `.agents/skills/`, which Claude Code doesn't read; the installer's
+  `.agents/` and `skills-lock.json` were deleted.
 
 ### CLAUDE.md matches 2.0.0
 `docs: Bring CLAUDE.md up to date with 2.0.0` · 2026-10-04 · branch `main`
