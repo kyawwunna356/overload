@@ -306,7 +306,7 @@ end-to-end on a real device.
    rewards open
 10. **History and first run**: sessions and exercises, exercise detail, a welcome, the install
     card, a backup prompt, custom exercises
-11. **Liquid glass** (on the `liquid-glass` branch until approved on the phone): a floating glass
+11. **Liquid glass**: a floating glass
     tab bar with a sliding bubble, a glass live session pill, entry card, record banner and Undo
     snackbar, and the bubble on History's switch. `before-liquid-glass` tags the design before it
 

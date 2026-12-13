@@ -8,10 +8,10 @@ re-reading the whole repo. **Read this file at the start of every session**, the
 
 ## Where we are
 
-- **Liquid glass is on the `liquid-glass` branch** (2026-12-13, the user's choice to try it before
-  keeping it): one commit, pushed for a Vercel preview, not merged into `main`. The tag
-  `before-liquid-glass` marks `main` as it was. If it's approved, `main` fast-forwards to the
-  branch; to undo it after that, revert the one commit (or reset `main` to the tag, if asked).
+- **Liquid glass is on `main`** (2026-12-13): built and previewed on the `liquid-glass` branch,
+  then fast-forwarded into `main` at the user's word, so the installed app runs it. It's one commit
+  (`feature: Add the liquid glass tab bar, sheets and banners`); the tag `before-liquid-glass` marks
+  the design before it. To undo it, revert that one commit (or reset `main` to the tag, if asked).
 - **Milestone 6 — Sync and install is finished** (Tickets 35–39). The user ran the check on the
   iPhone on 2026-09-28 (Ticket 39), and everything passed: the app installed from
   https://overload-three-zeta.vercel.app, restored the history through Google sign-in, and logged
@@ -551,7 +551,12 @@ These aren't obvious from the code and shaped later work.
 Newest first. One entry per commit, matching `git log`; hashes are left out because an
 entry is written in the same commit it describes.
 
-### Liquid glass (step 11, on the `liquid-glass` branch)
+### Liquid glass on main
+`docs: Note that liquid glass is on main` · 2026-12-13 · branch `main`
+
+- `liquid-glass` was fast-forwarded into `main` and pushed, so the installed app gets it.
+
+### Liquid glass (step 11)
 `feature: Add the liquid glass tab bar, sheets and banners` · 2026-12-13 · branch `liquid-glass`
 
 - The tab bar is a floating glass pill (dark tint, labels, wide) with a lime glass bubble that
