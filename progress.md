@@ -8,6 +8,8 @@ re-reading the whole repo. **Read this file at the start of every session**, the
 
 ## Where we are
 
+- **Updates reach the ATHS app through a pop-up** (2026-12-14): "New version ready · Update" appears
+  once a new version has downloaded; Update reloads into it.
 - **Liquid glass is on `main`** (2026-12-13): built and previewed on the `liquid-glass` branch,
   then fast-forwarded into `main` at the user's word, so the installed app runs it. It's one commit
   (`feature: Add the liquid glass tab bar, sheets and banners`); the tag `before-liquid-glass` marks
@@ -550,6 +552,18 @@ These aren't obvious from the code and shaped later work.
 
 Newest first. One entry per commit, matching `git log`; hashes are left out because an
 entry is written in the same commit it describes.
+
+### Update pop-up
+`feature: Offer new versions with an Update pop-up` · 2026-12-14 · branch `main`
+
+- The ATHS app kept showing the old design: iOS resumes a home-screen app rather than reloading it,
+  and the old service worker swapped versions silently, so the new one only showed on a later cold
+  launch. Production itself was serving the glass build (checked).
+- The service worker now precaches a new version and waits. `useAppUpdate` checks on launch and each
+  time the app comes to the front; once a version is fully cached, `UpdatePrompt` shows a glass
+  "New version ready" card with Later and Update. Update activates it and reloads in place, with no
+  signal needed. The first install never prompts.
+- Tested locally across two builds: the prompt appeared, Update reloaded into the new version.
 
 ### Liquid glass on main
 `docs: Note that liquid glass is on main` · 2026-12-13 · branch `main`

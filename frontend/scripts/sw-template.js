@@ -12,6 +12,12 @@ const PAGES = __PAGES__;
 const PREFIX = 'overload-';
 const CURRENT = PREFIX + VERSION;
 
+// Precache every file of this version, then wait. A new version doesn't take over by itself any
+// more: the open app shows "New version ready" (UpdatePrompt), and tapping Update sends
+// 'skip-waiting', which activates it; the app then reloads into it. Everything is already cached by
+// then, so the reload needs no signal. If the app is closed instead, the new version starts on the
+// next launch, as a waiting worker does once no page is using the old one.
+//
 // Precache every file of this version. Fetched fresh (no HTTP cache), and a redirected response is
 // rebuilt as a plain one: iOS refuses to show a page a service worker answered with a redirect.
 self.addEventListener('install', (event) => {
@@ -26,7 +32,6 @@ self.addEventListener('install', (event) => {
           : response;
         await cache.put(url, clean);
       }
-      await self.skipWaiting();
     })(),
   );
 });
@@ -42,6 +47,10 @@ self.addEventListener('activate', (event) => {
       await self.clients.claim();
     })(),
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data === 'skip-waiting') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {

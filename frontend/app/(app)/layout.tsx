@@ -3,6 +3,7 @@ import { AppFrame } from "@/components/AppFrame";
 import { SheetHost } from "@/components/SheetHost";
 import { SyncAgent } from "@/components/SyncAgent";
 import { TabBar } from "@/components/TabBar";
+import { UpdatePrompt } from "@/components/UpdatePrompt";
 
 // Phone-width shell shared by the app's screens. AppFrame fills the screen: the page scrolls inside
 // it and the TabBar floats over its bottom edge, anchored to the frame rather than to a viewport iOS
@@ -11,6 +12,7 @@ import { TabBar } from "@/components/TabBar";
 // TabBar shows on the three tab pages only. SheetHost opens the sheet the URL names (?log=…) over
 // any page; its Suspense boundary lets it read the query in the browser while every page stays
 // prerendered. SyncAgent runs the background backup on every screen; it renders nothing.
+// UpdatePrompt offers a new version of the app once it has downloaded.
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -26,6 +28,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <SheetHost />
       </Suspense>
       <SyncAgent />
+      <UpdatePrompt />
     </>
   );
 }
