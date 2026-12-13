@@ -6,18 +6,21 @@ import { exerciseRecords, type Best } from "@/lib/domain/exerciseHistory";
 import { dayLabel, groupByDay } from "@/lib/domain/history";
 import type { SetLog } from "@/lib/domain/types";
 import { formatNumber, formatSet, patternLabel } from "@/lib/format";
+import { useCatalogue } from "@/lib/hooks/useCatalogue";
 import { useLogSheet } from "@/lib/hooks/useLogSheet";
 import { useNow } from "@/lib/hooks/useNow";
 import { deleteExercise, deleteSet, restoreSet } from "@/lib/writes";
 import { BackLink } from "./BackLink";
 import { LevelBadge } from "./LevelBadge";
 import { LogLink } from "./LogLink";
+import { RenameExercise } from "./RenameExercise";
 import { SetEdit } from "./SetEntry";
 import { SetHistory } from "./SetHistory";
 import { Snackbar } from "./Snackbar";
 
 // One lift's page under History (`?id=`): its name and level, the best you've done at it, a way to
-// log a set, and every set you've ever logged of it by day. Past sets can be fixed here — tap one
+// log a set, and every set you've ever logged of it by day. A lift you added yourself has Rename
+// beside its name. Past sets can be fixed here — tap one
 // to edit it in the same pinned card as the log sheet (the set keeps its time, so its session,
 // records and summary simply recompute), swipe it left to delete it, with Undo. At the bottom the
 // whole lift can be deleted for good, sets and all. A static page that reads the local database, so
@@ -26,6 +29,9 @@ export function ExerciseDetail() {
   const id = useSearchParams().get("id");
   const data = useLogSheet(id);
   const now = useNow();
+  // Only an exercise you added can be renamed; the catalogue says which those are.
+  const catalogue = useCatalogue();
+  const [renaming, setRenaming] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleted, setDeleted] = useState<SetLog | null>(null);
   const hideDeleted = useCallback(() => setDeleted(null), []);
@@ -73,10 +79,30 @@ export function ExerciseDetail() {
         <p className="rounded-card bg-card px-6 py-5 text-body">That exercise isn&apos;t on this device.</p>
       ) : (
         <div className="flex flex-col gap-5">
-          <header className="px-2">
-            <h1 className="font-display text-3xl font-black leading-none tracking-tight break-words text-ink">
-              {data.exercise.name}
-            </h1>
+          {renaming && catalogue && (
+            <div className="rounded-card bg-card">
+              <RenameExercise
+                exercise={data.exercise}
+                catalogue={catalogue.groups.flatMap((group) => group.exercises)}
+                onDone={() => setRenaming(false)}
+              />
+            </div>
+          )}
+          <header className={renaming ? "hidden" : "px-2"}>
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="min-w-0 font-display text-3xl font-black leading-none tracking-tight break-words text-ink">
+                {data.exercise.name}
+              </h1>
+              {catalogue?.custom.has(data.exercise.id) && (
+                <button
+                  type="button"
+                  onClick={() => setRenaming(true)}
+                  className="-m-3 shrink-0 touch-manipulation p-3 text-lg leading-none font-semibold text-primary active:text-primary-active"
+                >
+                  Rename
+                </button>
+              )}
+            </div>
             <p className="pt-2 text-body">
               {patternLabel(data.exercise.pattern)}
               {data.mastery.level > 0 && (

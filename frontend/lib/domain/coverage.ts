@@ -23,6 +23,7 @@ export function coverage(sessionLogs: readonly SetLog[], exercises: readonly Exe
     hinge: covered.has('hinge'),
     push: covered.has('push'),
     pull: covered.has('pull'),
+    shoulder: covered.has('shoulder'),
     accessory: covered.has('accessory'),
     core: covered.has('core'),
   };

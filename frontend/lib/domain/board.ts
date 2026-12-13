@@ -31,7 +31,7 @@ export type BoardGroup = {
 // recently you trained it, so logging a set never moves a row — the last weight and days-ago
 // on each row change in place instead.
 //
-// All six groups always come back, empty ones included. An entry whose exercise is missing or
+// Every group always comes back, empty ones included. An entry whose exercise is missing or
 // archived is skipped, and the same exercise listed twice appears once.
 //
 // Pure and derived from `logs` and your list (Hard Rules 1 and 6). Callers with a long history

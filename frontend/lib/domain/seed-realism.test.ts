@@ -61,7 +61,7 @@ describe('domain functions on the seed data', () => {
     const picked = ['Leg Press', 'Back Squat', 'Goblet Squat', 'Bench Press'];
     const list = picked.map((name, i) => ({ exercise_id: idOf(name), sort_order: i }));
     const groups = buildBoard(seed.exercises, seed.setLogs, NOW, list);
-    expect(groups.map((g) => g.pattern)).toEqual(['squat', 'hinge', 'push', 'pull', 'accessory', 'core']);
+    expect(groups.map((g) => g.pattern)).toEqual(['squat', 'hinge', 'push', 'pull', 'shoulder', 'accessory', 'core']);
 
     const squat = groups.find((g) => g.pattern === 'squat');
     expect(squat?.rows.map((r) => r.exercise.name)).toEqual(['Leg Press', 'Back Squat', 'Goblet Squat']);

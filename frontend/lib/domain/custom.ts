@@ -13,9 +13,30 @@ export type CustomName =
   | { kind: 'taken'; exercise: Exercise };
 
 export function customName(input: string, catalogue: readonly Exercise[]): CustomName {
-  const name = input.trim().replace(/\s+/g, ' ').slice(0, CUSTOM_NAME_MAX);
+  const name = tidy(input);
   if (name === '') return { kind: 'empty' };
   const key = name.toLowerCase();
   const existing = catalogue.find((exercise) => !exercise.archived && exercise.name.toLowerCase() === key);
   return existing ? { kind: 'taken', exercise: existing } : { kind: 'ok', name };
+}
+
+function tidy(input: string): string {
+  return input.trim().replace(/\s+/g, ' ').slice(0, CUSTOM_NAME_MAX);
+}
+
+// Renaming an exercise you added, to fix a name typed wrong. The same rules as a new name, except
+// that its own name doesn't count as taken (so fixing only the capitals works), and a name that
+// comes out exactly as it already is reads as `same`: nothing to save.
+export type Rename = CustomName | { kind: 'same' };
+
+export function renamedName(
+  input: string,
+  exercise: Pick<Exercise, 'id' | 'name'>,
+  catalogue: readonly Exercise[],
+): Rename {
+  if (tidy(input) === exercise.name) return { kind: 'same' };
+  return customName(
+    input,
+    catalogue.filter((other) => other.id !== exercise.id),
+  );
 }

@@ -8,6 +8,7 @@ import { PATTERNS, type Exercise, type Pattern } from "@/lib/domain/types";
 import { patternLabel } from "@/lib/format";
 import { useCatalogue } from "@/lib/hooks/useCatalogue";
 import { FLIP_MS, useFlip } from "@/lib/hooks/useFlip";
+import { RenameExercise } from "./RenameExercise";
 import { addCustomExercise, addToList, moveInList, removeFromList, setListOrder } from "@/lib/writes";
 
 // The catalogue: every exercise the app knows, with the ones on your list first, in your order,
@@ -15,7 +16,8 @@ import { addCustomExercise, addToList, moveInList, removeFromList, setListOrder 
 // no confirmation, because nothing here can be lost (Hard Rule 3: this decides what the board
 // shows, never what you can log, and removing an exercise keeps every set you ever did of it).
 // Every change saves as you make it, so editing has no Done: you leave the way you came, by
-// swiping back. The one button up top adds an exercise of your own.
+// swiping back. The one button up top adds an exercise of your own, and one you added carries a
+// pencil that renames it.
 //
 // A page of its own, reached from the board's Edit (every pattern) or a group's + (that pattern's
 // chip). A static page that reads `?pattern=` in the browser, so it opens with no signal.
@@ -155,7 +157,10 @@ export function ExercisePicker() {
 
       {catalogue === undefined ? null : groups.length === 0 ? (
         <p className="rounded-card bg-card px-6 py-5 text-body">
-          Nothing matches “{query.trim()}”.
+          {/* A pattern with no lifts of its own (Shoulders, until you add one) isn't a failed search. */}
+          {needle === "" && view !== "all"
+            ? `Nothing in ${patternLabel(view)} yet. Add your own lift above.`
+            : `Nothing matches “${query.trim()}”.`}
         </p>
       ) : (
         <div className="flex flex-col gap-6">
@@ -171,6 +176,8 @@ export function ExercisePicker() {
                 catalogue={group.exercises}
                 yours={catalogue.yours.filter((exercise) => exercise.pattern === group.pattern)}
                 searching={needle !== ""}
+                all={catalogue.groups.flatMap((each) => each.exercises)}
+                custom={catalogue.custom}
               />
             </section>
           ))}
@@ -330,12 +337,18 @@ function PatternList({
   catalogue,
   yours,
   searching,
+  all,
+  custom,
 }: {
   // This pattern's catalogue, already filtered by any search.
   catalogue: Exercise[];
   // Your picks in this pattern, in your order.
   yours: Exercise[];
   searching: boolean;
+  // Every exercise in use, in any pattern: what a new name is checked against.
+  all: Exercise[];
+  // Ids of the exercises you added yourself; only those can be renamed.
+  custom: ReadonlySet<string>;
 }) {
   const [drag, setDrag] = useState<{ id: string; from: number; dy: number; heights: number[] } | null>(
     null,
@@ -347,6 +360,8 @@ function PatternList({
   // instant the read changes — whether that's this write landing or anything else moving a row.
   const [dropped, setDropped] = useState<{ order: string[]; basedOn: string } | null>(null);
   const [justAdded, setJustAdded] = useState<string | null>(null);
+  // The row whose name is being edited; the form takes the row's place. Throwaway UI state.
+  const [renaming, setRenaming] = useState<string | null>(null);
   const rows = useRef(new Map<string, HTMLLIElement>());
   const startY = useRef(0);
   const quietUntil = useRef(0);
@@ -439,7 +454,7 @@ function PatternList({
         aria-pressed={listed}
         onClick={(event) => void toggle(exercise, listed, event.timeStamp)}
         className={`flex min-h-16 min-w-0 flex-1 touch-manipulation items-center justify-between gap-4 py-3 pl-6 text-left active:bg-page ${
-          listed && !searching ? "pr-1" : "pr-6"
+          (listed && !searching) || custom.has(exercise.id) ? "pr-1" : "pr-6"
         }`}
       >
         <span className="min-w-0 flex-1">
@@ -462,11 +477,39 @@ function PatternList({
     );
   }
 
+  // The pencil on an exercise you added: it opens the name for editing in the row's place.
+  function renameButton(exercise: Exercise) {
+    if (!custom.has(exercise.id)) return null;
+    return (
+      <button
+        type="button"
+        aria-label={`Rename ${exercise.name}`}
+        onClick={() => {
+          if (drag === null) setRenaming(exercise.id);
+        }}
+        className="flex h-12 w-11 shrink-0 touch-manipulation items-center justify-center rounded-pill text-body active:bg-line"
+      >
+        <PencilIcon />
+      </button>
+    );
+  }
+
+  function renameForm(exercise: Exercise) {
+    return <RenameExercise exercise={exercise} catalogue={all} onDone={() => setRenaming(null)} />;
+  }
+
   return (
     // select-none always: a finger resting on a row should never start selecting its text.
     <ul className="divide-y divide-line select-none overflow-hidden rounded-card bg-card">
       {ordered.map((exercise, index) => {
         const dragging = drag?.id === exercise.id;
+        if (renaming === exercise.id) {
+          return (
+            <li key={exercise.id} ref={rowRef(exercise.id)}>
+              {renameForm(exercise)}
+            </li>
+          );
+        }
         return (
           <li key={exercise.id} ref={rowRef(exercise.id)}>
             <div
@@ -481,6 +524,7 @@ function PatternList({
               }`}
             >
               {toggleButton(exercise, true)}
+              {renameButton(exercise)}
               {!searching && (
                 <button
                   type="button"
@@ -512,8 +556,15 @@ function PatternList({
         );
       })}
       {rest.map((exercise) => (
-        <li key={exercise.id} ref={rowRef(exercise.id)} className="flex">
-          {toggleButton(exercise, false)}
+        <li key={exercise.id} ref={rowRef(exercise.id)} className="flex items-center pr-2">
+          {renaming === exercise.id ? (
+            renameForm(exercise)
+          ) : (
+            <>
+              {toggleButton(exercise, false)}
+              {renameButton(exercise)}
+            </>
+          )}
         </li>
       ))}
     </ul>
@@ -547,6 +598,23 @@ function GripIcon() {
       className="h-6 w-6"
     >
       <path d="M4 9h16M4 15h16" />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
     </svg>
   );
 }

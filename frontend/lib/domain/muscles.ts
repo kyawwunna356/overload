@@ -17,6 +17,7 @@ const BY_PATTERN: Record<Pattern, Muscle> = {
   hinge: 'legs',
   push: 'chest',
   pull: 'back',
+  shoulder: 'shoulders',
   accessory: 'arms',
   core: 'core',
 };

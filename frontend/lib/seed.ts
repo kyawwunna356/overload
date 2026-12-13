@@ -192,6 +192,9 @@ function roundTo(value: number, step: number): number {
   return Math.round(value / step) * step;
 }
 
+// The names the app ships with. An exercise with any other name is one you added yourself.
+export const CATALOGUE_NAMES: ReadonlySet<string> = new Set(Object.values(CATALOGUE).map((entry) => entry.name));
+
 // Every catalogue entry as an Exercise row. Used by the first-run seed and by the Dexie v2
 // migration, which adds whichever of these a device hasn't got yet.
 export function catalogueExercises(createdAt: number): Exercise[] {

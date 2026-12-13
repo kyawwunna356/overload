@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUSTOM_NAME_MAX, customName } from './custom';
+import { CUSTOM_NAME_MAX, customName, renamedName } from './custom';
 import { makeExercise } from './test-utils';
 
 describe('customName', () => {
@@ -30,5 +30,31 @@ describe('customName', () => {
   it('caps the length', () => {
     const result = customName('x'.repeat(CUSTOM_NAME_MAX + 20), []);
     expect(result.kind === 'ok' && result.name.length).toBe(CUSTOM_NAME_MAX);
+  });
+});
+
+describe('renamedName', () => {
+  const bench = makeExercise({ name: 'Bench Press', pattern: 'push' });
+  const typo = makeExercise({ name: 'Arnold Pres', pattern: 'shoulder' });
+  const catalogue = [bench, typo];
+
+  it('accepts a new name, tidied', () => {
+    expect(renamedName('  Arnold   Press ', typo, catalogue)).toEqual({ kind: 'ok', name: 'Arnold Press' });
+  });
+
+  it('has nothing to save when the name comes out unchanged', () => {
+    expect(renamedName(' Arnold Pres ', typo, catalogue)).toEqual({ kind: 'same' });
+  });
+
+  it('lets you fix only the capitals of its own name', () => {
+    expect(renamedName('arnold pres', typo, catalogue)).toEqual({ kind: 'ok', name: 'arnold pres' });
+  });
+
+  it("refuses another exercise's name, in any case", () => {
+    expect(renamedName('bench press', typo, catalogue)).toEqual({ kind: 'taken', exercise: bench });
+  });
+
+  it('refuses a blank name', () => {
+    expect(renamedName('   ', typo, catalogue)).toEqual({ kind: 'empty' });
   });
 });

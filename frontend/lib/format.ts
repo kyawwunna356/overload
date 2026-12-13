@@ -10,6 +10,7 @@ const PATTERN_LABELS: Record<Pattern, string> = {
   hinge: 'Hinge',
   push: 'Push',
   pull: 'Pull',
+  shoulder: 'Shoulders',
   accessory: 'Accessory',
   core: 'Core',
 };

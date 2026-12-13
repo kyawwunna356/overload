@@ -28,8 +28,9 @@ re-reading the whole repo. **Read this file at the start of every session**, the
   any new work starts.
 - **The redesign was built on the `redesign` branch** (the user's choice) and is now merged into
   `main`. The branch is kept, so Vercel's preview URL for it still works.
-- **Last commit (on `main`):** `chore: Ignore launch videos and macOS Finder files`. Before it:
-  `docs: Add the brag-slim launch-video skill`, `docs: Bring CLAUDE.md up to date with 2.0.0`, `docs: Mark every build step done after the 2.0.0 release`, `chore: Release 2.0.0 — the redesign, with its changelog and README` (tag `v2.0.0`,
+- **Last commit (on `main`):** `feature: Add a Shoulders category and renaming your own exercises`
+  (2026-12-13, outside the ticket list, pushed to `main`). Before it: `chore: Ignore launch videos and
+  macOS Finder files`, `docs: Add the brag-slim launch-video skill`, `docs: Bring CLAUDE.md up to date with 2.0.0`, `docs: Mark every build step done after the 2.0.0 release`, `chore: Release 2.0.0 — the redesign, with its changelog and README` (tag `v2.0.0`,
   also on `redesign`), `feature: Delete an exercise for good, with all its sets`, `bugfix: Block a custom name that's already taken in any category`, `bugfix: Keep the tab bar still in the installed app, and put the
   install card on top` (from the milestone 10 phone check), `bugfix: Line up the
   board's title, a lime first-set hint and a short Add`, `feature: Put the neon logo on
@@ -57,7 +58,7 @@ re-reading the whole repo. **Read this file at the start of every session**, the
   code still works in code, and the flag brings it back.
 - **Local builds:** `pnpm build` (the static export plus `out/sw.js`), then `pnpm preview` on
   port 3000. `next start` no longer works.
-- **Tests:** 483 Vitest tests, domain layer only.
+- **Tests:** 488 Vitest tests, domain layer only.
 
 ## What works today
 
@@ -122,6 +123,13 @@ re-reading the whole repo. **Read this file at the start of every session**, the
     chip. A name the catalogue already has, in any case and any pattern, is never made twice: the
     form says "Bench Press already exists in Push. Add it from the list below." (or "… and is on
     your board.") and Add stays grey, so one name lives in one category.
+  - **Shoulders** (2026-12-13) is a seventh pattern, between Pull and Accessory, in the + New form,
+    the chips, the board and the pattern ticks. It has no catalogue lifts: the built-in shoulder
+    lifts stay in Push and Accessory, so the chip says "Nothing in Shoulders yet" until you add one.
+  - **Rename** (2026-12-13): a lift you added carries a pencil on its row; it opens the name in the
+    row's place with Cancel and Save. The lift's page under History has a lime Rename beside its
+    name. Same rules as a new name (`renamedName`), and sets follow by id. Built-in lifts can't be
+    renamed: catalogue updates and the recap's muscle groups match them by name.
 - **History** (`/history`): a **Sessions | Exercises** switch (softly rounded, the selected half
   lighter grey — the user's design), in `?view=exercises`, replaced so back returns to it.
 - **History: Sessions** (Ticket 54): your sessions, newest first, under a heading per week ("This
@@ -538,6 +546,17 @@ These aren't obvious from the code and shaped later work.
 
 Newest first. One entry per commit, matching `git log`; hashes are left out because an
 entry is written in the same commit it describes.
+
+### Shoulders category and renaming your own lifts
+`feature: Add a Shoulders category and renaming your own exercises` · 2026-12-13 · branch `main`
+
+- `shoulder` joins `PATTERNS` (labelled Shoulders); coverage, pick counts and the recap's muscle
+  map (`shoulder` → shoulders) cover it. No schema change: pattern is plain text locally and in
+  Supabase, and an older app reads an unknown pattern as Accessory.
+- `renamedName` in `custom.ts` (5 tests) and `renameExercise` in `writes.ts` (Dexie + outbox).
+  `RenameExercise.tsx` is the form, used by the edit board's pencil and the exercise page.
+- Only your own lifts rename (`CATALOGUE_NAMES` in `seed.ts`, `custom` ids in `useCatalogue`),
+  because built-in lifts are matched by name. 488 tests.
 
 ### Ignore launch videos
 `chore: Ignore launch videos and macOS Finder files` · 2026-10-16 · branch `main`

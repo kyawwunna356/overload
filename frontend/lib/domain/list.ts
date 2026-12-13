@@ -81,7 +81,7 @@ export function splitPicks<T extends { id: string }>(
 // How many exercises you've picked in each pattern, for the picker's chips. Every pattern is
 // present, at 0 when nothing's picked there, and an exercise listed twice counts once.
 export function pickCounts(yours: readonly { id: string; pattern: Pattern }[]): Record<Pattern, number> {
-  const counts: Record<Pattern, number> = { squat: 0, hinge: 0, push: 0, pull: 0, accessory: 0, core: 0 };
+  const counts: Record<Pattern, number> = { squat: 0, hinge: 0, push: 0, pull: 0, shoulder: 0, accessory: 0, core: 0 };
   const seen = new Set<string>();
   for (const entry of yours) {
     if (seen.has(entry.id)) continue;

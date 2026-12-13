@@ -48,6 +48,7 @@ describe('muscleOf', () => {
   it('falls back to the pattern for a name it has never seen', () => {
     expect(muscleOf({ name: 'Something New', pattern: 'pull' })).toBe('back');
     expect(muscleOf({ name: 'Something New', pattern: 'accessory' })).toBe('arms');
+    expect(muscleOf({ name: 'Something New', pattern: 'shoulder' })).toBe('shoulders');
   });
 });
 

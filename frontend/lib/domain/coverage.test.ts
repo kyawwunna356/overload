@@ -7,9 +7,10 @@ const squat = makeExercise({ name: 'Back Squat', pattern: 'squat' });
 const hinge = makeExercise({ name: 'Deadlift', pattern: 'hinge' });
 const push = makeExercise({ name: 'Bench', pattern: 'push' });
 const pull = makeExercise({ name: 'Row', pattern: 'pull' });
+const shoulder = makeExercise({ name: 'Arnold Press', pattern: 'shoulder' });
 const accessory = makeExercise({ name: 'Curl', pattern: 'accessory' });
 const core = makeExercise({ name: 'Crunch', pattern: 'core' });
-const all = [squat, hinge, push, pull, accessory, core];
+const all = [squat, hinge, push, pull, shoulder, accessory, core];
 
 const did = (exerciseId: string, minute = 0, overrides = {}) =>
   makeSet({ exercise_id: exerciseId, logged_at: 1_000_000 + minute * 60_000, ...overrides });
@@ -21,6 +22,7 @@ describe('coverage', () => {
       hinge: false,
       push: false,
       pull: false,
+      shoulder: false,
       accessory: false,
       core: false,
     });
@@ -43,7 +45,7 @@ describe('coverage', () => {
     expect(PATTERNS.filter((pattern) => result[pattern])).toEqual(['squat']);
   });
 
-  it('covers all six when each pattern was trained', () => {
+  it('covers every pattern when each was trained', () => {
     const logs = all.map((exercise, i) => did(exercise.id, i));
     expect(Object.values(coverage(logs, all)).every(Boolean)).toBe(true);
   });

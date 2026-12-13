@@ -161,6 +161,20 @@ export async function addCustomExercise(name: string, pattern: Pattern): Promise
   return exercise;
 }
 
+// Renames an exercise you added. `name` is already checked (`renamedName`). Sets point at the
+// exercise by id, so its whole history follows the new name, and so does its place on the board.
+// Renaming one that's gone, or to the name it already has, does nothing.
+export async function renameExercise(exerciseId: string, name: string): Promise<void> {
+  const now = Date.now();
+  await db.transaction('rw', db.exercises, db.outbox, async () => {
+    const exercise = await db.exercises.get(exerciseId);
+    if (!exercise || exercise.archived || exercise.name === name) return;
+    const renamed: Exercise = { ...exercise, name, updated_at: now };
+    await db.exercises.put(renamed);
+    await db.outbox.add(outboxRow('exercises', 'upsert', renamed, now));
+  });
+}
+
 // Deletes an exercise for good, the user's choice: every set of it, its place on your board, and
 // the exercise itself, in one transaction. The sets and list entries are deleted outright, set
 // deletes queued first. The exercise row is archived rather than deleted: archiving syncs where a

@@ -162,7 +162,7 @@ scripts/
 
 ```sql
 exercises       (id, user_id, name, pattern, default_rest_sec, archived, updated_at)
-                -- pattern: squat | hinge | push | pull | accessory | core
+                -- pattern: squat | hinge | push | pull | shoulder | accessory | core
 
 templates       (id, user_id, name, is_default, updated_at)
 template_items  (id, user_id, template_id, exercise_id, pattern, sort_order, updated_at)

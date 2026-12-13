@@ -5,7 +5,7 @@
 // (Hard Rule 4). The sync layer converts to/from timestamptz at the boundary.
 // Weights are kilograms; a weight of 0 means bodyweight.
 
-export const PATTERNS = ['squat', 'hinge', 'push', 'pull', 'accessory', 'core'] as const;
+export const PATTERNS = ['squat', 'hinge', 'push', 'pull', 'shoulder', 'accessory', 'core'] as const;
 export type Pattern = (typeof PATTERNS)[number];
 
 export const SET_KINDS = ['warmup', 'working', 'drop', 'failure'] as const;
