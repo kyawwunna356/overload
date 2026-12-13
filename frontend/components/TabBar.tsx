@@ -7,10 +7,11 @@ import { elapsed, formatElapsed } from "@/lib/domain/timers";
 import { countLabel } from "@/lib/format";
 import { useActiveSession } from "@/lib/hooks/useActiveSession";
 import { useBackupStatus } from "@/lib/hooks/useBackupStatus";
+import { useWobble } from "@/lib/hooks/useWobble";
 import { openSheet } from "@/lib/sheets";
 
-// The three places the app has: Train (the board), History and Me. Pinned in the bottom third
-// for the thumb, one tap to any of them. Plain links, so each tab is prefetched and opens with
+// The three places the app has: Train (the board), History and Me, in a floating liquid glass pill
+// in the bottom third for the thumb, one tap to any of them. Plain links, so each tab is prefetched and opens with
 // no signal. It shows on the three tab pages, on a session's summary (that's where Finish's deck
 // leaves you) and on a lift's History page; both belong to History, so History is lit there. Other pages — the log sheet's
 // full page, edit board — keep their own buttons.
@@ -35,73 +36,77 @@ export function TabBar() {
   const path = tabOf(normalize(usePathname()));
   const backup = useBackupStatus();
   const active = useActiveSession();
+  const index = TABS.findIndex((tab) => tab.href === path);
+  const bubble = useWobble(index);
 
-  if (!TABS.some((tab) => tab.href === path)) return null;
+  if (index === -1) return null;
   const session = active?.session ?? null;
 
-  // The frame's bottom row (AppFrame), not fixed to the screen: the page scrolls above it, so it
-  // never needs a spacer and never moves when you switch tabs.
+  // Two floating glass pills over the page (AppFrame anchors them to its bottom edge): the live bar
+  // while a session runs, and the tabs. Only the pills catch taps; the page shows between them.
   return (
-    <>
-      <div className="shrink-0 bg-page">
-        {session && active && (
-          <div className="mx-auto max-w-md px-4 pt-2 pb-2">
-            <button
-              type="button"
-              onClick={() => openSheet("live", "1")}
-              aria-label="Open the live session"
-              className="flex h-16 w-full touch-manipulation items-center gap-4 rounded-card bg-raised px-5 text-left shadow-[0_-4px_24px_rgb(0_0_0/0.5)] ring-1 ring-primary/30 active:bg-line"
-            >
-              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-pill bg-primary motion-safe:animate-pulse" />
-              <span className="min-w-0 flex-1 tabular-nums">
-                <span className="block text-lg font-bold leading-tight text-ink">
-                  Rest {formatElapsed(elapsed(session.last_set_at, active.now))}
-                </span>
-                <span className="block text-sm text-body">
-                  Session {formatElapsed(elapsed(session.started_at, active.now))} ·{" "}
-                  {countLabel(session.sets.length, "set")}
-                </span>
-              </span>
-              <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-body" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="m6 15 6-6 6 6" />
-              </svg>
-            </button>
-          </div>
-        )}
-        <nav
-          aria-label="Tabs"
-          className="border-t border-line bg-page pb-[env(safe-area-inset-bottom)]"
+    <div className="mx-auto flex max-w-md flex-col gap-2.5 px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      {session && active && (
+        <button
+          type="button"
+          onClick={() => openSheet("live", "1")}
+          aria-label="Open the live session"
+          className="glass pointer-events-auto flex h-14 w-full touch-manipulation items-center gap-3 rounded-pill px-5 text-left [-webkit-tap-highlight-color:transparent] outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:animate-dock-in active:scale-[0.98] motion-safe:transition-transform"
         >
-          <ul className="mx-auto flex max-w-md">
-            {TABS.map((tab) => {
-              const current = tab.href === path;
-              const badge = tab.href === "/account" && backup?.kind === "paused";
-              return (
-                <li key={tab.href} className="flex-1">
-                  <Link
-                    href={tab.href}
-                    aria-current={current ? "page" : undefined}
-                    className={`flex h-[4.5rem] touch-manipulation flex-col items-center justify-center gap-1 text-xs font-semibold ${
-                      current ? "text-primary" : "text-mute active:text-ink"
-                    }`}
-                  >
-                    <span className="relative">
-                      {tab.icon}
-                      {badge && (
-                        <span className="absolute -top-0.5 -right-1 h-2.5 w-2.5 rounded-pill bg-negative-deep">
-                          <span className="sr-only">Backup paused</span>
-                        </span>
-                      )}
-                    </span>
-                    {tab.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
-    </>
+          <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-pill bg-primary motion-safe:animate-pulse" />
+          <span className="min-w-0 flex-1 truncate tabular-nums">
+            <span className="text-base font-bold text-ink">
+              Rest {formatElapsed(elapsed(session.last_set_at, active.now))}
+            </span>
+            <span className="text-sm text-body">
+              {" · "}
+              {formatElapsed(elapsed(session.started_at, active.now))} · {countLabel(session.sets.length, "set")}
+            </span>
+          </span>
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-body" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="m6 15 6-6 6 6" />
+          </svg>
+        </button>
+      )}
+      <nav aria-label="Tabs" className="glass pointer-events-auto rounded-pill">
+        <ul className="relative flex p-1.5">
+          {/* The lime glass bubble behind the current tab: it slides to a new tab with a slight
+              overshoot, and stretches a little on the way (useWobble). */}
+          <span
+            aria-hidden
+            className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] transition-transform duration-500 ease-[cubic-bezier(0.3,1.3,0.5,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(${index * 100}%)` }}
+          >
+            <span ref={bubble} className="glass-bubble block h-full w-full rounded-pill" />
+          </span>
+          {TABS.map((tab, i) => {
+            const current = i === index;
+            const badge = tab.href === "/account" && backup?.kind === "paused";
+            return (
+              <li key={tab.href} className="relative flex-1">
+                <Link
+                  href={tab.href}
+                  aria-current={current ? "page" : undefined}
+                  className={`flex h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-pill text-[11px] font-semibold transition-colors duration-300 [-webkit-tap-highlight-color:transparent] outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    current ? "text-primary" : "text-body active:text-ink"
+                  }`}
+                >
+                  <span className="relative">
+                    {tab.icon}
+                    {badge && (
+                      <span className="absolute -top-0.5 -right-1 h-2.5 w-2.5 rounded-pill bg-negative-deep">
+                        <span className="sr-only">Backup paused</span>
+                      </span>
+                    )}
+                  </span>
+                  {tab.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
   );
 }
 

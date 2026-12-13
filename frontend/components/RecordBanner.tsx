@@ -31,7 +31,7 @@ export function RecordBanner({
   return createPortal(
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-40 mx-auto flex max-w-md items-center gap-4 rounded-card border border-record bg-record-pale px-5 py-4 text-record shadow-[0_8px_32px_rgb(0_0_0/0.5)] motion-safe:animate-drop-in"
+      className="pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-40 mx-auto flex max-w-md items-center gap-4 glass-record rounded-card px-5 py-4 text-record motion-safe:animate-drop-in"
     >
       <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" />

@@ -110,7 +110,7 @@ function EndControls({ sessionId }: { sessionId: string }) {
   };
 
   return createPortal(
-    <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="flex flex-col gap-3 bg-page px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
       {failed && (
         <p role="alert" className="text-center text-sm font-semibold text-negative-deep">
           Couldn&apos;t save that. Try again.

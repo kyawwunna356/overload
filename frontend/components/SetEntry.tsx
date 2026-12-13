@@ -185,8 +185,9 @@ export function SetEdit({
 function Pinned({ footer, children }: { footer: HTMLElement | null; children: ReactNode }) {
   if (footer) {
     return createPortal(
-      // A rounded top edge rather than a straight rule, so the pinned entry reads as a panel of its own.
-      <div className="rounded-t-card border-t border-line bg-page px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.4)]">
+      // A rounded top edge rather than a straight rule, so the pinned entry reads as a panel of its own:
+      // liquid glass, with the set table blurred as it scrolls under it.
+      <div className="glass-panel rounded-t-card px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {children}
       </div>,
       footer,
@@ -194,7 +195,7 @@ function Pinned({ footer, children }: { footer: HTMLElement | null; children: Re
   }
   return (
     // z-20: over the tab bar too, on a page that has one (History's exercise page).
-    <div className="fixed inset-x-0 bottom-0 z-20 rounded-t-card border-t border-line bg-page px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgb(0_0_0/0.4)]">
+    <div className="glass-panel fixed inset-x-0 bottom-0 z-20 rounded-t-card px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       {children}
     </div>
   );
